@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button, Dialog, MenuItem, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Dialog, MenuItem, TextField, Typography } from "@mui/material";
 import { categories, levels } from "../data/data";
 
 const emptyUser = {
@@ -15,7 +15,7 @@ const emptyUser = {
 
 const fieldStyle = { backgroundColor: "#ffffff" };
 
-export default function UserModal({ open, user, onClose, onSave }) {
+export default function UserModal({ open, user, onClose, onSave, error }) {
   const [form, setForm] = useState(emptyUser);
 
   useEffect(() => {
@@ -60,6 +60,7 @@ export default function UserModal({ open, user, onClose, onSave }) {
             marginTop: "20px",
           }}
         >
+          {error && <Alert severity="error">{error}</Alert>}
           <TextField
             label="Title"
             name="title"

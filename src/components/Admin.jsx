@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button, MenuItem, Pagination, Stack, TextField } from "@mui/material";
+import { Alert, Box, Button, MenuItem, Pagination, Stack, TextField } from "@mui/material";
 import JobTable from "./JobTable";
 import UserModal from "./UserModal";
 import { categories, levels } from "../data/data";
@@ -25,6 +25,7 @@ export default function Admin() {
   const [level, setLevel] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+  const [saveError, setSaveError] = useState("");
 
   // кадом функсияро кор фармоем — аз ҳолати филтрҳо вобаста аст
   async function loadUsers() {
@@ -68,11 +69,13 @@ export default function Admin() {
 
   function handleCreate() {
     setSelectedUser(null);
+    setSaveError("");
     setOpen(true);
   }
 
   function handleEdit(user) {
     setSelectedUser(user);
+    setSaveError("");
     setOpen(true);
   }
 
@@ -82,17 +85,22 @@ export default function Admin() {
   }
 
   async function handleSave(form) {
-    if (selectedUser) {
-      await editUser(selectedUser.id, form);
-    } else {
-      await addUser(form);
+    setSaveError("");
+    const saved = selectedUser ? await editUser(selectedUser.id, form) : await addUser(form);
+    if (!saved) {
+      setSaveError("Unable to save the job. Check the title and try again.");
+      return;
     }
     handleClose();
     loadUsers();
   }
 
   async function handleDelete(id) {
-    await deleteUser(id);
+    setSaveError("");
+    if (!(await deleteUser(id))) {
+      setSaveError("Unable to delete the job.");
+      return;
+    }
 
     // агар дар саҳифа охирин user буд — як саҳифа ақиб мегардем
     if (users.length === 1 && page > 1) {
@@ -106,6 +114,7 @@ export default function Admin() {
 
   return (
     <Box>
+      {!open && saveError && <Alert severity="error" sx={{ mt: 2 }}>{saveError}</Alert>}
       <Box sx={{ display: "flex", gap: "20px", marginTop: "20px" }}>
         <TextField
           label="Search"
@@ -182,6 +191,7 @@ export default function Admin() {
       </Stack>
 
       <UserModal
+        error={saveError}
         open={open}
         user={selectedUser}
         onClose={handleClose}
